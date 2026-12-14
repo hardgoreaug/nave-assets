@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #disc{background:var(--ink);color:var(--bg)}
 #disc:hover{background:#3a3a3a}
 #ktog::before{content:"";width:7px;height:7px;border-radius:50%;border:1px solid currentColor}
-#keys{left:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px}
+#keys{left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;padding:12px 14px 12px 10px;border-radius:24px;background:rgba(251,251,249,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #keys button{display:flex;gap:11px;align-items:center;padding:5px 12px 5px 0;text-align:left;font-size:12px;line-height:1.25;color:var(--mute);transition:color .2s}
 #keys button s{flex:none;width:9px;height:9px;border:1px solid currentColor;border-radius:50%;text-decoration:none;transition:background .2s}
 #keys button em{font-style:normal;font-size:10.5px;color:var(--mute)}
@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #keys button.sel{color:var(--ink)}#keys button.sel s{background:var(--ink)}
 #keys .all{margin-top:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
 #ktog{display:none}
-#ruler{right:34px;top:50%;transform:translateY(-38%);height:42vh;width:22px;pointer-events:auto;cursor:ns-resize;touch-action:none}
+#ruler{right:34px;top:auto;bottom:96px;height:min(42vh,calc(100vh - 430px));min-height:140px;width:22px;pointer-events:auto;cursor:ns-resize;touch-action:none}
 #ruler::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:1px;border-radius:1px;background:var(--line)}
 #ruler::after{content:"";position:absolute;inset:-18px -22px;border-radius:999px}
 #ruler i{position:absolute;transform:translateY(-50%);border-radius:1px}
@@ -102,7 +102,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #ruler.on #rm{transform:translateY(-50%) scale(1.3)}
 #ret{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--ink);border-radius:50%;opacity:.35}
 #ret::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:var(--ink)}
-#concept{left:22px;bottom:22px;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;line-height:1.7}
+#concept{left:14px;bottom:16px;padding:8px 12px;border-radius:18px;background:rgba(251,251,249,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;line-height:1.7}
 #concept .jp{font-size:11px;text-transform:none}
 #hint{left:50%;bottom:86px;transform:translateX(-50%);white-space:nowrap;transition:opacity .6s;color:var(--mute);font-size:11.5px;padding:10px 18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(251,251,249,.8)}
 #hint b{color:var(--ink);font-weight:400}
@@ -122,19 +122,22 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #info .chips button:hover{background:var(--ink);color:var(--bg)}
 #ilink{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 #ilink:hover{background:var(--ink);color:var(--bg)}
+@media (max-width:1199px){
+  #concept{left:auto;right:16px;bottom:16px;text-align:right;font-size:9.5px;line-height:1.55}
+  #concept span{display:block}#concept i,#concept br,#concept .jp{display:none}
+  #ktog{display:flex;gap:8px;align-items:center;position:fixed;left:16px;bottom:16px;z-index:6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:11px 16px}
+  #keys{top:auto;bottom:66px;transform:none;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;display:none}
+  #keys.open{display:flex;z-index:7;max-height:calc(100vh - 160px);overflow-y:auto;pointer-events:auto}
+  #info{bottom:68px}
+}
 @media (max-width:760px){
   #brand svg{width:32px;height:32px}
   #tel{width:auto;max-width:calc(100vw - 190px);padding:10px 12px;border-radius:20px}
   #tel dl{display:none}#tel .tools{grid-template-columns:1fr;margin-top:0;gap:6px}
   #tel .tools button{height:34px;padding:0 14px}
-  #concept{left:auto;right:16px;bottom:16px;text-align:right;font-size:9.5px;line-height:1.55}
-  #concept span{display:block}#concept i,#concept br,#concept .jp{display:none}
   #hint{bottom:76px;white-space:normal;width:88vw;text-align:center;border-radius:22px}
-  #ktog{display:flex;gap:8px;align-items:center;position:fixed;left:16px;bottom:16px;z-index:6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:11px 16px}
-  #keys{top:auto;bottom:66px;transform:none;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;display:none}
-  #keys.open{display:flex;z-index:7;max-height:calc(100vh - 160px);overflow-y:auto;pointer-events:auto}
   .lb b{font-size:40px}.lb .jp{font-size:15px}
-  #ruler{right:12px;height:34vh}#ruler i.G b{display:none}
+  #ruler{right:12px;bottom:128px;height:min(34vh,calc(100vh - 330px))}#ruler i.G b{display:none}
   #info{bottom:68px}
 }
 </style>
@@ -167,7 +170,7 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const JP={'Organic Computing':'有機的計算','Computational Organic Forms':'計算的有機形態','Industrial Semiotics':'工業記号論','Diagrammatic Typography':'図式的タイポグラフィ','Technical Graphic Language':'技術図形言語','Japanese Technical Minimalism':'日本的技術ミニマリズム','Technical Editorial Design':'技術編集デザイン','Information Aesthetics':'情報美学','Analog-Digital Interface':'アナログ・デジタル界面','Post-Digital Design':'ポストデジタル','Computational Aesthetics':'計算美学','Functional Aesthetics':'機能美'};
 const LOGS=['archive_log','access confirmed','node b43','signal stable','output digital','relay online','packet loss 0.3%','vector path stable','module sync complete','index 0000374','state exploring','checksum ok','sensor array','frequency identified','standby','config 033','オンライン','探索','記録','信号','稿','方式'];
-const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<760,XS=MOB?.64:1,YS=MOB?.9:1,SZ=MOB?.72:1;
+const TOUCH=matchMedia('(pointer:coarse)').matches,MOB=innerWidth<760,LITE=TOUCH||MOB,XS=MOB?.64:1,YS=MOB?.9:1,SZ=MOB?.72:1;
 let P=1000;const FAR=6400,Z0=1100,W=5600,H=3400,L=7600,LX=W*XS,LY=H*YS;const vel={x:0,z:0};let lastIn=-1e9,drift=true,prevT=0;
 const cam={x:0,y:0,z:Z0},tgt={x:0,y:0,z:Z0},look={x:0,y:0},lookT={x:0,y:0};
 let zoom=1,zoomT=1,focus=null,saved=null,filterKey=null,here='';
@@ -199,7 +202,7 @@ const blobLoop=t=>{tickBlobs(reduce?0:t);if(!reduce)requestAnimationFrame(blobLo
 
 function setP(){P=Math.round(Math.max(820,innerHeight*1.15));view.style.perspective=P+'px'}
 setP();addEventListener('resize',setP);
-if(MOB)$('hint').innerHTML='<b>deslize</b> avança e recua ◦ <b>arraste de lado</b> move ◦ <b>pinça</b> dá zoom ◦ <b>toque</b> abre ◦ o espaço não tem fim';
+if(TOUCH)$('hint').innerHTML='<b>deslize</b> avança e recua ◦ <b>arraste de lado</b> move ◦ <b>pinça</b> dá zoom ◦ <b>toque</b> abre ◦ o espaço não tem fim';
 setTimeout(()=>$('hint').style.opacity=0,7000);
 const ZS=Z0,FD=-1000;cam.z=tgt.z=ZS;
 
@@ -264,7 +267,7 @@ function load(n){
     const im=new Image();im.decoding='async';im.alt=r.id;im.src=r.poster;fr.append(im);
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('disablepictureinpicture','');v.preload='none';
     v.addEventListener('playing',()=>fr.classList.add('live'));['emptied','error'].forEach(ev=>v.addEventListener(ev,()=>fr.classList.remove('live')));
-    fr.append(v);n.v=v;n.src=MOB?r.src.replace(/\.mp4$/,'-m.mp4'):r.src;vids.push(n);
+    fr.append(v);n.v=v;n.src=LITE?r.src.replace(/\.mp4$/,'-m.mp4'):r.src;vids.push(n);
   }else{const im=new Image();im.decoding='async';im.alt=r.id;im.src=r.src;fr.append(im)}
 }
 
@@ -300,6 +303,7 @@ function frame(t){
       if(!n.loaded&&dz>-FAR*1.15&&dz<P)load(n);
     }else if(n.kind!=='mk'&&focus)op*=.15;
     if(n.kind==='lb'&&filterKey&&n.key!==filterKey)op*=.1;
+    if(n.kind==='lb'&&n!==focus&&dz>-900)op*=clamp((-dz-250)/650,0,1);
     if(n===focus)op=1;
     op=Math.round(op*50)/50;
     if(op<=0){if(n.vis){n.el.style.visibility='hidden';n.vis=false}continue}
@@ -310,14 +314,14 @@ function frame(t){
     if(op!==n.op){n.el.style.opacity=op;n.op=op}
     const bl=n===focus?0:Math.round(clamp((Math.abs(dz-fd)-(MOB?420:240))/(MOB?300:190),0,MOB?9:12)*2)/2;
     if(bl!==n.bl){n.el.style.filter=bl?`blur(${bl}px)`:'none';n.bl=bl}
-    if(n.v&&(n===focus||(op>.45&&bl<=(MOB?3:5))))cand.push([n===focus?-1:Math.abs(dz-fd),n]);
+    if(n.v&&(n===focus||(op>.45&&bl<=(LITE?3:5))))cand.push([n===focus?-1:Math.abs(dz-fd),n]);
   }
-  cand.sort((a,b)=>a[0]-b[0]);const want=new Set(cand.slice(0,MOB?2:4).map(c=>c[1]));
+  cand.sort((a,b)=>a[0]-b[0]);const want=new Set(cand.slice(0,MOB?2:TOUCH?3:4).map(c=>c[1]));
   for(const n of vids){
     const w=want.has(n),v=n.v;
     if(w&&!n.playing){n.playing=true;if(!v.getAttribute('src')){v.src=n.src;v.preload='auto'}const p=v.play();if(p)p.catch(()=>{n.playing=false})}
     else if(!w&&n.playing){n.playing=false;v.pause()}
-    if(!w&&MOB&&!n.vis&&v.getAttribute('src')){v.removeAttribute('src');v.load();n.v.parentNode.classList.remove('live')}
+    if(!w&&LITE&&!n.vis&&v.getAttribute('src')){v.removeAttribute('src');v.load();n.v.parentNode.classList.remove('live')}
   }
   if(t-lastHud>80){lastHud=t;hud()}
   requestAnimationFrame(frame);
@@ -381,7 +385,7 @@ $('drift').onclick=()=>{drift=!drift;used();hud()};
 let tilt=null,tOn=false,tBase=null,tGot=false;
 const onOri=e=>{if(e.beta==null||e.gamma==null)return;tGot=true;if(!tBase)tBase={b:e.beta,g:e.gamma};tilt={x:clamp((e.gamma-tBase.g)/28,-1,1),y:clamp((e.beta-tBase.b)/28,-1,1)}};
 const setTilt=on=>{tOn=on;$('tilt').setAttribute('aria-pressed',on);$('tilt').textContent='sensor '+(on?'on':'off');if(!on){removeEventListener('deviceorientation',onOri);tilt=null;lookT.x=lookT.y=0}};
-if(MOB&&'DeviceOrientationEvent' in window)document.body.classList.add('can-tilt');
+if(TOUCH&&'DeviceOrientationEvent' in window)document.body.classList.add('can-tilt');
 $('tilt').onclick=async()=>{
   $('tmsg').textContent='';
   if(tOn){setTilt(false);return}
