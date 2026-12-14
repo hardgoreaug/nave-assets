@@ -44,10 +44,18 @@ media/       imagens (.webp), vídeos (.mp4 sem áudio) e capas dos vídeos (.jp
 - Vídeo: use `"type":"video"` e acrescente `"poster":"media/capa.jpg"`.
 - Opcionais: `"credit":"@autor"` e `"series":"nome da série"`.
 
+No celular a página usa uma versão mais leve de cada vídeo, com o mesmo nome terminado em `-m` (ex.: `media/minha-ref-m.mp4`), e toca no máximo 2 ao mesmo tempo. Se essa versão não existir, gere com o segundo comando abaixo.
+
 Para comprimir um vídeo e tirar o áudio:
 
 ```
 ffmpeg -i entrada.mp4 -an -vf "scale='min(720,iw)':-2" -c:v libx264 -crf 28 -preset veryfast -movflags +faststart media/saida.mp4
+```
+
+Versão leve para celular:
+
+```
+ffmpeg -i media/saida.mp4 -an -vf "scale='min(480,iw)':-2,fps=24" -c:v libx264 -profile:v main -crf 30 -preset veryfast -movflags +faststart media/saida-m.mp4
 ```
 
 ## Publicar no GitHub Pages

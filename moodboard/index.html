@@ -30,6 +30,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 .it{cursor:pointer;border-radius:22px}
 .it .fr{position:relative;background:var(--soft);border-radius:22px;overflow:hidden;outline:1px solid transparent;outline-offset:8px;transition:outline-color .25s}
 .it img,.it video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.it video{position:absolute;inset:0;opacity:0;transition:opacity .35s}.it .fr.live video{opacity:1}
 .it:hover .fr,.it.on .fr{outline-color:var(--line)}
 .it .dot{position:absolute;right:-18px;top:-18px;width:12px;height:12px;border:1px solid var(--line);border-radius:50%;opacity:0;transition:opacity .25s}
 .it:hover .dot{opacity:1}.it.on .dot{opacity:1;background:var(--ink)}
@@ -165,7 +166,7 @@ const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<760,XS=MOB?.64:1,YS
 let P=1000;const FAR=6400,Z0=1100,W=5600,H=3400,L=7600,LX=W*XS,LY=H*YS;const vel={x:0,z:0};let lastIn=-1e9,drift=true,prevT=0;
 const cam={x:0,y:0,z:Z0},tgt={x:0,y:0,z:Z0},look={x:0,y:0},lookT={x:0,y:0};
 let zoom=1,zoomT=1,focus=null,saved=null,filterKey=null,here='';
-const nodes=[],blobs=[];
+const nodes=[],blobs=[],vids=[];
 let seed=20261214;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const pad=(n,l=2)=>String(n).padStart(l,'0');
@@ -254,7 +255,10 @@ function build(data){
 function load(n){
   n.loaded=true;const r=n.data,fr=n.el.firstChild;
   if(r.type==='video'){
-    const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='metadata';v.poster=r.poster;v.src=r.src;fr.append(v);n.v=v;
+    const im=new Image();im.decoding='async';im.alt=r.id;im.src=r.poster;fr.append(im);
+    const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('disablepictureinpicture','');v.preload='none';
+    v.addEventListener('playing',()=>fr.classList.add('live'));['emptied','error'].forEach(ev=>v.addEventListener(ev,()=>fr.classList.remove('live')));
+    fr.append(v);n.v=v;n.src=MOB?r.src.replace(/\.mp4$/,'-m.mp4'):r.src;vids.push(n);
   }else{const im=new Image();im.decoding='async';im.alt=r.id;im.src=r.src;fr.append(im)}
 }
 
@@ -270,7 +274,7 @@ function frame(t){
   cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.z+=(tgt.z-cam.z)*k;zoom+=(zoomT-zoom)*k;
   look.x+=(lookT.x-look.x)*.05;look.y+=(lookT.y-look.y)*.05;
   world.style.transform=`translateZ(${P}px) rotateX(${look.y.toFixed(3)}deg) rotateY(${look.x.toFixed(3)}deg) translateZ(${-P}px) scale(${zoom.toFixed(4)}) translate3d(${(-cam.x).toFixed(1)}px,${(-cam.y).toFixed(1)}px,${(-cam.z).toFixed(1)}px)`;
-  const fd=focus?focus.wz-cam.z:FD;
+  const fd=focus?focus.wz-cam.z:FD,cand=[];
   for(const n of nodes){
     if(n!==focus)wrap(n);
     const dz=n.wz-cam.z;
@@ -284,7 +288,7 @@ function frame(t){
     }else if(n.kind!=='mk'&&focus)op*=.15;
     if(n===focus)op=1;
     op=Math.round(op*50)/50;
-    if(op<=0){if(n.vis){n.el.style.visibility='hidden';n.vis=false}if(n.playing){n.v.pause();n.playing=false}continue}
+    if(op<=0){if(n.vis){n.el.style.visibility='hidden';n.vis=false}continue}
     if(!n.vis){n.el.style.visibility='visible';n.vis=true}
     const fl=reduce||n===focus?0:1;
     const px=n.wx+Math.sin(t*.00031+n.ph)*28*fl,py=n.wy+Math.cos(t*.00023+n.ph*1.3)*32*fl,ry=n.kind==='it'?Math.sin(t*.0002+n.ph)*6*fl:0;
@@ -292,7 +296,14 @@ function frame(t){
     if(op!==n.op){n.el.style.opacity=op;n.op=op}
     const bl=n===focus?0:Math.round(clamp((Math.abs(dz-fd)-(MOB?420:240))/(MOB?300:190),0,MOB?9:12)*2)/2;
     if(bl!==n.bl){n.el.style.filter=bl?`blur(${bl}px)`:'none';n.bl=bl}
-    if(n.v){const play=op>.3&&bl<5;if(play!==n.playing){n.playing=play;play?n.v.play().catch(()=>{}):n.v.pause()}}
+    if(n.v&&(n===focus||(op>.45&&bl<=(MOB?3:5))))cand.push([n===focus?-1:Math.abs(dz-fd),n]);
+  }
+  cand.sort((a,b)=>a[0]-b[0]);const want=new Set(cand.slice(0,MOB?2:4).map(c=>c[1]));
+  for(const n of vids){
+    const w=want.has(n),v=n.v;
+    if(w&&!n.playing){n.playing=true;if(!v.getAttribute('src')){v.src=n.src;v.preload='auto'}const p=v.play();if(p)p.catch(()=>{n.playing=false})}
+    else if(!w&&n.playing){n.playing=false;v.pause()}
+    if(!w&&MOB&&!n.vis&&v.getAttribute('src')){v.removeAttribute('src');v.load();n.v.parentNode.classList.remove('live')}
   }
   if(t-lastHud>80){lastHud=t;hud()}
   requestAnimationFrame(frame);
