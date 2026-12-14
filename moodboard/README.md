@@ -2,7 +2,7 @@
 
 **Organic Intelligence. Technical Precision. Human Sensibility.**
 
-Moodboard 3D e infinito das referências visuais do projeto. Fundo branco, peças soltas no espaço com desfoque de profundidade, tudo sem som.
+Moodboard 3D e infinito das referências visuais do projeto. Fundo branco, peças espalhadas por igual em todas as direções, com desfoque de profundidade, tudo sem som.
 
 ## Navegação
 
@@ -38,7 +38,8 @@ media/       imagens (.webp), vídeos (.mp4 sem áudio) e capas dos vídeos (.jp
 {"id":"REF.038","type":"image","src":"media/minha-ref.webp","w":1080,"h":1350,"keys":["Organic Computing","Information Aesthetics"]}
 ```
 
-- A **primeira** keyword define o grupo onde a peça flutua. As outras servem pro filtro.
+- A **primeira** keyword aparece na legenda da peça. Todas servem pro filtro.
+- A posição de cada peça no espaço é calculada automaticamente: elas se espalham por igual num volume que se repete em todas as direções.
 - `w` e `h` são as dimensões do arquivo (só a proporção importa).
 - Vídeo: use `"type":"video"` e acrescente `"poster":"media/capa.jpg"`.
 - Opcionais: `"credit":"@autor"` e `"series":"nome da série"`.
