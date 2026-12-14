@@ -166,7 +166,8 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const JP={'Organic Computing':'有機的計算','Computational Organic Forms':'計算的有機形態','Industrial Semiotics':'工業記号論','Diagrammatic Typography':'図式的タイポグラフィ','Technical Graphic Language':'技術図形言語','Japanese Technical Minimalism':'日本的技術ミニマリズム','Technical Editorial Design':'技術編集デザイン','Information Aesthetics':'情報美学','Analog-Digital Interface':'アナログ・デジタル界面','Post-Digital Design':'ポストデジタル','Computational Aesthetics':'計算美学','Functional Aesthetics':'機能美'};
 const LOGS=['archive_log','access confirmed','node b43','signal stable','output digital','relay online','packet loss 0.3%','vector path stable','module sync complete','index 0000374','state exploring','checksum ok','sensor array','frequency identified','standby','config 033','オンライン','探索','記録','信号','稿','方式'];
-let P=1000;const FAR=6800,Z0=1100,LX=9000,LY=6000;let L=30000,lastIn=-1e9,drift=!reduce,prevT=0;
+const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<760,XS=MOB?.42:1,YS=MOB?.8:1;
+let P=1000;const FAR=6800,Z0=1100,LX=9000*XS,LY=6000*YS;const vel={x:0,z:0};let L=30000,lastIn=-1e9,drift=!reduce,prevT=0;
 const cam={x:0,y:0,z:Z0},tgt={x:0,y:0,z:Z0},look={x:0,y:0},lookT={x:0,y:0};
 let zoom=1,zoomT=1,focus=null,saved=null,filterKey=null,zMin=-20000;
 const nodes=[],clusters=[],blobs=[];
@@ -201,6 +202,7 @@ const ZS=Math.max(Z0,Math.round(P/Math.min(.48,.8*innerWidth/1120)-P)),FD=-Math.
 
 function add(el,x,y,z,w,h,kind,data){
   el.classList.add('n');world.appendChild(el);
+  if(kind!=='plate'){x*=XS;y*=YS}
   const n={el,x,y,z,w,h,kind,data,ph:rnd()*6.28,op:-1,bl:-1,vis:false,loaded:kind!=='it',playing:false};
   nodes.push(n);return n;
 }
@@ -279,6 +281,7 @@ let lastHud=0;
 const wrap=n=>{n.wx=n.x+Math.round((cam.x-n.x)/LX)*LX;n.wy=n.y+Math.round((cam.y-n.y)/LY)*LY;n.wz=n.z+Math.floor((cam.z+P*.55-n.z)/L)*L};
 function frame(t){
   const dt=Math.min(64,t-(prevT||t));prevT=t;
+  if(!ptr.size&&(Math.abs(vel.z)>.01||Math.abs(vel.x)>.01)){tgt.z+=vel.z*dt;tgt.x+=vel.x*dt;const d=Math.pow(.955,dt/16);vel.z*=d;vel.x*=d}
   if(drift&&!focus&&t-lastIn>6000){const r=clamp((t-lastIn-6000)/3000,0,1)*dt;tgt.z-=r*.55;tgt.x+=Math.sin(t*.00011)*r*.22;tgt.y+=Math.cos(t*.00008)*r*.14}
   const k=reduce?1:.085;
   cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.z+=(tgt.z-cam.z)*k;zoom+=(zoomT-zoom)*k;
@@ -304,7 +307,7 @@ function frame(t){
     const px=n.wx+Math.sin(t*.00031+n.ph)*28*fl,py=n.wy+Math.cos(t*.00023+n.ph*1.3)*32*fl,ry=n.kind==='it'?Math.sin(t*.0002+n.ph)*6*fl:0;
     n.el.style.transform=`translate3d(${(px-n.w/2).toFixed(1)}px,${(py-n.h/2).toFixed(1)}px,${n.wz}px) rotateY(${ry.toFixed(2)}deg)`;
     if(op!==n.op){n.el.style.opacity=op;n.op=op}
-    const bl=n===focus?0:Math.round(clamp((Math.abs(dz-fd)-240)/190,0,12)*2)/2;
+    const bl=n===focus?0:Math.round(clamp((Math.abs(dz-fd)-(MOB?420:240))/(MOB?300:190),0,MOB?9:12)*2)/2;
     if(bl!==n.bl){n.el.style.filter=bl?`blur(${bl}px)`:'none';n.bl=bl}
     if(n.v){const play=op>.3&&bl<5;if(play!==n.playing){n.playing=play;play?n.v.play().catch(()=>{}):n.v.pause()}}
   }
@@ -349,7 +352,7 @@ function pickKey(k){
   filterKey=filterKey===k?null:k;
   for(const b of $('keys').querySelectorAll('button[data-k]'))b.classList.toggle('sel',b.dataset.k===filterKey);
   const c=clusters.find(c=>c.key===filterKey);
-  if(c){tgt.x=c.x+Math.round((cam.x-c.x)/LX)*LX;tgt.y=c.y+Math.round((cam.y-c.y)/LY)*LY;tgt.z=base()+c.z+1500}
+  if(c){const cx=c.x*XS,cy=c.y*YS;tgt.x=cx+Math.round((cam.x-cx)/LX)*LX;tgt.y=cy+Math.round((cam.y-cy)/LY)*LY;tgt.z=base()+c.z+1500}
   $('keys').classList.remove('open');$('ktog').setAttribute('aria-expanded','false');used();
 }
 $('iclose').onclick=()=>close();
@@ -367,7 +370,7 @@ addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#info,#keys'
 },{passive:false});
 
 const ptr=new Map();let moved=0,pinch=null;
-view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});moved=0;pinch=null;view.classList.add('drag')});
+view.addEventListener('pointerdown',e=>{vel.x=vel.z=0;view.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});moved=0;pinch=null;view.classList.add('drag')});
 view.addEventListener('pointermove',e=>{
   if(!ptr.size){lookT.x=(e.clientX/innerWidth-.5)*5;lookT.y=-(e.clientY/innerHeight-.5)*3.5;return}
   const p=ptr.get(e.pointerId);if(!p)return;
@@ -375,7 +378,7 @@ view.addEventListener('pointermove',e=>{
   if(moved<6)return;used();if(focus)close(false);
   if(ptr.size===1){
     const f=1.5/zoom;
-    if(p.t==='touch'){tgt.x-=dx*f;tgt.z+=dy*3.2}else{tgt.x-=dx*f;tgt.y-=dy*f}
+    if(p.t==='touch'){const mx=-dx*f*1.8,mz=dy*7;tgt.x+=mx;tgt.z+=mz;const ms=Math.max(8,e.timeStamp-(p.ts||e.timeStamp-16));vel.x=vel.x*.4+mx/ms*.6;vel.z=vel.z*.4+mz/ms*.6;p.ts=e.timeStamp}else{tgt.x-=dx*f;tgt.y-=dy*f}
   }else if(ptr.size===2){
     const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
     if(pinch)zoomT*=d/pinch;pinch=d;tgt.x-=dx*.6/zoom;tgt.y-=dy*.6/zoom;
