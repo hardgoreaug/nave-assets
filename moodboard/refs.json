@@ -22,7 +22,6 @@
 {"id": "REF.019", "type": "image", "src": "media/img-24.webp", "w": 991, "h": 1400, "keys": ["Technical Editorial Design", "Technical Graphic Language", "Computational Organic Forms"]},
 {"id": "REF.020", "type": "image", "src": "media/img-25.webp", "w": 506, "h": 700, "keys": ["Computational Organic Forms", "Post-Digital Design"]},
 {"id": "REF.021", "type": "image", "src": "media/img-26.webp", "w": 720, "h": 900, "keys": ["Computational Organic Forms", "Industrial Semiotics"]},
-{"id": "REF.022", "type": "image", "src": "media/img-27.webp", "w": 720, "h": 900, "keys": ["Technical Graphic Language", "Diagrammatic Typography", "Functional Aesthetics", "Japanese Technical Minimalism"], "series": "Backbone type system"},
 {"id": "REF.023", "type": "image", "src": "media/img-28.webp", "w": 720, "h": 900, "keys": ["Technical Graphic Language", "Diagrammatic Typography", "Functional Aesthetics", "Japanese Technical Minimalism"], "series": "Backbone type system"},
 {"id": "REF.024", "type": "image", "src": "media/img-29.webp", "w": 720, "h": 900, "keys": ["Technical Graphic Language", "Diagrammatic Typography", "Functional Aesthetics", "Japanese Technical Minimalism"], "series": "Backbone type system"},
 {"id": "REF.025", "type": "image", "src": "media/img-30.webp", "w": 720, "h": 900, "keys": ["Technical Graphic Language", "Diagrammatic Typography", "Functional Aesthetics", "Japanese Technical Minimalism"], "series": "Backbone type system"},
@@ -37,6 +36,8 @@
 {"id": "REF.034", "type": "video", "src": "media/vid-05.mp4", "poster": "media/vid-05.jpg", "w": 720, "h": 900, "keys": ["Post-Digital Design", "Analog-Digital Interface", "Diagrammatic Typography"]},
 {"id": "REF.035", "type": "video", "src": "media/vid-06.mp4", "poster": "media/vid-06.jpg", "w": 720, "h": 720, "keys": ["Technical Editorial Design", "Post-Digital Design", "Diagrammatic Typography"]},
 {"id": "REF.036", "type": "video", "src": "media/vid-07.mp4", "poster": "media/vid-07.jpg", "w": 720, "h": 900, "keys": ["Computational Aesthetics", "Organic Computing", "Computational Organic Forms"], "credit": "@masd.lab"},
-{"id": "REF.037", "type": "video", "src": "media/vid-08.mp4", "poster": "media/vid-08.jpg", "w": 720, "h": 1280, "keys": ["Information Aesthetics", "Computational Aesthetics", "Diagrammatic Typography"]}
+{"id": "REF.037", "type": "video", "src": "media/vid-08.mp4", "poster": "media/vid-08.jpg", "w": 720, "h": 1280, "keys": ["Information Aesthetics", "Computational Aesthetics", "Diagrammatic Typography"]},
+{"id": "REF.038", "type": "image", "src": "media/img-34.webp", "w": 1080, "h": 1080, "keys": ["Japanese Technical Minimalism", "Technical Graphic Language", "Industrial Semiotics", "Diagrammatic Typography"]},
+{"id": "REF.039", "type": "image", "src": "media/img-35.webp", "w": 736, "h": 736, "keys": ["Japanese Technical Minimalism", "Functional Aesthetics", "Information Aesthetics", "Technical Editorial Design"]}
 ]
 }

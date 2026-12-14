@@ -230,7 +230,7 @@ function build(data){
     const [x,y,z]=at(pts[refs.length+i]),cnt=refs.filter(r=>r.keys.includes(k)).length;
     const lb=mk('div','lb'),lt=mk('div','lt');lt.append(mk('span','no',pad(i+1)),mk('span',null,'archive ◦ '+pad(cnt)+' refs'));
     lb.append(lt,mk('b',null,k));if(JP[k])lb.append(mk('span','jp',JP[k]));
-    add(lb,x,y,z,560,140,'lb');
+    add(lb,x,y,z,560,140,'lb').key=k;
   });
   const shapes=['','f','d','c'];
   for(let i=0;i<150;i++){
@@ -264,19 +264,26 @@ function load(n){
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let lastHud=0;
-const wrap=n=>{n.wx=n.x+Math.round((cam.x-n.x)/LX)*LX;n.wy=n.y+Math.round((cam.y-n.y)/LY)*LY;n.wz=n.z+Math.floor((cam.z+P*.55-n.z)/L)*L};
+const wrap=n=>{n.hx=n.x+Math.round((cam.x-n.x)/LX)*LX;n.hy=n.y+Math.round((cam.y-n.y)/LY)*LY;n.hz=n.z+Math.floor((cam.z+P*.55-n.z)/L)*L};
+// each node eases toward its target: its home in the repeating field, or its slot in the filter group
+const move=(n,dt)=>{
+  wrap(n);const g=n.grp,tx=g?g[0]:n.hx,ty=g?g[1]:n.hy,tz=g?g[2]:n.hz;
+  if(n.wx===undefined||(!g&&!n.back&&(Math.abs(tx-n.wx)>LX/2||Math.abs(ty-n.wy)>LY/2||Math.abs(tz-n.wz)>L/2))){n.wx=tx;n.wy=ty;n.wz=tz;return}
+  const k=reduce?1:1-Math.pow(.93,dt/16);n.wx+=(tx-n.wx)*k;n.wy+=(ty-n.wy)*k;n.wz+=(tz-n.wz)*k;
+  if(n.back&&Math.abs(tx-n.wx)+Math.abs(ty-n.wy)+Math.abs(tz-n.wz)<4)n.back=false;
+};
 function frame(t){
   const dt=Math.min(64,t-(prevT||t));prevT=t;
   if(!ptr.size&&(Math.abs(vel.z)>.01||Math.abs(vel.x)>.01)){tgt.z+=vel.z*dt;tgt.x+=vel.x*dt;const d=Math.pow(.955,dt/16);vel.z*=d;vel.x*=d}
   if(tilt&&!focus&&!ptr.size){const dzn=v=>Math.abs(v)<.1?0:(v-Math.sign(v)*.1)/.9,tx=dzn(tilt.x),ty=dzn(tilt.y);lookT.x=tx*8;lookT.y=-ty*6;tgt.x+=tx*dt*1.1*XS;tgt.y+=ty*dt*.7;if(Math.abs(tx)+Math.abs(ty)>.15)lastIn=Math.min(lastIn,t-1500)}
-  if(drift&&!focus&&!ptr.size&&t-lastIn>1500){const r=clamp((t-lastIn-1500)/1800,0,1)*dt*(reduce?.5:1);tgt.z-=r*.7;tgt.x+=Math.sin(t*.00011)*r*.26*XS;tgt.y+=Math.cos(t*.00008)*r*.16}
+  if(drift&&!focus&&!filterKey&&!ptr.size&&t-lastIn>1500){const r=clamp((t-lastIn-1500)/1800,0,1)*dt*(reduce?.5:1);tgt.z-=r*.7;tgt.x+=Math.sin(t*.00011)*r*.26*XS;tgt.y+=Math.cos(t*.00008)*r*.16}
   const k=reduce?1:.085;
   cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.z+=(tgt.z-cam.z)*k;zoom+=(zoomT-zoom)*k;
   look.x+=(lookT.x-look.x)*.05;look.y+=(lookT.y-look.y)*.05;
   world.style.transform=`translateZ(${P}px) rotateX(${look.y.toFixed(3)}deg) rotateY(${look.x.toFixed(3)}deg) translateZ(${-P}px) scale(${zoom.toFixed(4)}) translate3d(${(-cam.x).toFixed(1)}px,${(-cam.y).toFixed(1)}px,${(-cam.z).toFixed(1)}px)`;
   const fd=focus?focus.wz-cam.z:FD,cand=[];
   for(const n of nodes){
-    if(n!==focus)wrap(n);
+    if(n!==focus)move(n,dt);
     const dz=n.wz-cam.z;
     let op;
     if(dz>P*.55||dz<-FAR)op=0;
@@ -286,6 +293,7 @@ function frame(t){
       if(focus&&n!==focus)op*=.15;
       if(!n.loaded&&dz>-FAR*1.15&&dz<P)load(n);
     }else if(n.kind!=='mk'&&focus)op*=.15;
+    if(n.kind==='lb'&&filterKey&&n.key!==filterKey)op*=.1;
     if(n===focus)op=1;
     op=Math.round(op*50)/50;
     if(op<=0){if(n.vis){n.el.style.visibility='hidden';n.vis=false}continue}
@@ -317,7 +325,7 @@ function hud(){
   $('czn').textContent=here||' ';$('cjp').textContent=JP[here]||' ';$('ccy').textContent=pad(loop);
   for(const b of $('keys').querySelectorAll('button[data-k]'))b.classList.toggle('here',b.dataset.k===here);
   $('rm').style.top=(phase(cam.z)*100)+'%';
-  $('drift').setAttribute('aria-pressed',drift);$('drift').textContent='deriva '+(drift?'on':'off');
+  $('drift').setAttribute('aria-pressed',drift);$('drift').textContent='deriva '+(drift?(filterKey?'pausa':'on'):'off');
 }
 const phase=z=>(((ZS-z)%L)+L)%L/L,curZ=()=>ZS-phase(cam.z)*L,base=()=>cam.z-curZ();
 
@@ -329,7 +337,7 @@ function openNode(n){
   if(focus)focus.el.classList.remove('on');
   focus=n;n.el.classList.add('on');
   zoomT=1;const s=Math.min(innerHeight*.7/n.h,innerWidth*(innerWidth<760?.86:.5)/n.w);
-  wrap(n);const d=P-P/s;tgt.x=n.wx;tgt.y=n.wy+(innerWidth<760?-n.h*.12:0);tgt.z=n.wz-d;
+  const d=P-P/s;tgt.x=n.wx;tgt.y=n.wy+(innerWidth<760?-n.h*.12:0);tgt.z=n.wz-d;
   const r=n.data;$('iid').textContent=r.id;
   const rows=[['type',r.type==='video'?'映像 video ◦ mute':'画像 image'],['format',r.w+' × '+r.h]];
   if(r.series)rows.push(['series',r.series]);rows.push(['source',r.credit||'pinterest']);
@@ -345,8 +353,15 @@ function pickKey(k){
   close(false);
   filterKey=filterKey===k?null:k;
   for(const b of $('keys').querySelectorAll('button[data-k]'))b.classList.toggle('sel',b.dataset.k===filterKey);
-  if(filterKey){let best=null,bs=1e9;for(const n of nodes){if(n.kind!=='it'||!n.data.keys.includes(filterKey))continue;wrap(n);const dz=n.wz-cam.z,sc=Math.hypot(n.wx-cam.x,n.wy-cam.y)+(dz<-300?-dz:L+dz);if(sc<bs){bs=sc;best=n}}
-    if(best){tgt.x=best.wx;tgt.y=best.wy;tgt.z=best.wz+1300}}
+  for(const n of nodes)if(n.grp){n.grp=null;n.back=true}
+  if(filterKey){
+    // gather the keyword's refs into a spiral that recedes in front of the camera
+    vel.x=vel.z=0;tgt.x=cam.x;tgt.y=cam.y;tgt.z=cam.z;
+    const A=[cam.x,cam.y,cam.z-(MOB?950:1150)],Rx=MOB?185:900,Ry=MOB?340:470,step=MOB?430:400;
+    const its=nodes.filter(n=>n.kind==='it'&&n.data.keys.includes(filterKey));
+    its.forEach((n,i)=>{const a=i*2.39996+.7;n.back=false;n.grp=[A[0]+Math.cos(a)*Rx,A[1]+Math.sin(a)*Ry,A[2]-i*step]});
+    const lb=nodes.find(n=>n.kind==='lb'&&n.key===filterKey);if(lb){lb.back=false;lb.grp=[A[0]-(MOB?120:560),A[1]-(MOB?360:440),A[2]+300]}
+  }
   $('keys').classList.remove('open');$('ktog').setAttribute('aria-expanded','false');used();
 }
 $('iclose').onclick=()=>close();
