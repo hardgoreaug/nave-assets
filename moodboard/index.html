@@ -46,20 +46,6 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 .lb .no{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;color:var(--ink);font-size:14px;letter-spacing:0}
 .lb b{display:block;font:300 58px/1 var(--mono);letter-spacing:-.035em}
 .lb .jp{display:block;margin-top:14px;font-size:19px;color:var(--mute)}
-#plate{pointer-events:none;width:1120px;border:1px solid var(--line);border-radius:64px;padding:52px 60px 48px;background:rgba(251,251,249,.6)}
-#plate .row{display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
-#plate .row b{color:var(--ink);font-weight:400}
-#plate .hero{display:flex;align-items:center;gap:44px;margin:40px 0 8px}
-#plate .hero svg{width:210px;height:210px;flex:none}
-#plate h1{margin:0;font:300 250px/.8 var(--mono);letter-spacing:-.07em}
-#plate .name{display:flex;align-items:baseline;gap:22px;margin-top:30px}
-#plate .name b{font:400 42px/1 var(--mono);letter-spacing:-.03em}
-#plate .name .jp{font-size:20px;color:var(--mute)}
-#plate ul{list-style:none;margin:36px 0 40px;padding:26px 0 0;border-top:1px solid var(--soft);display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-#plate li b{display:block;font:300 27px/1.15 var(--mono);letter-spacing:-.02em}
-#plate li .jp{display:block;margin-top:8px;font-size:15px;color:var(--mute)}
-#plate .st{display:flex;gap:10px;align-items:center}
-#plate .st i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
 </style>
 <main id="view" aria-label="Espaço 3D do moodboard">
   <div id="world"></div>
@@ -131,7 +117,8 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
   #tel{width:auto;max-width:calc(100vw - 190px);padding:10px 12px;border-radius:20px}
   #tel dl{display:none}#tel .tools{grid-template-columns:1fr;margin-top:0;gap:6px}
   #tel .tools button{height:34px;padding:0 14px}
-  #concept{display:none}
+  #concept{left:auto;right:16px;bottom:16px;text-align:right;font-size:9.5px;line-height:1.55}
+  #concept span{display:block}#concept i,#concept br,#concept .jp{display:none}
   #hint{bottom:76px;white-space:normal;width:88vw;text-align:center;border-radius:22px}
   #ktog{display:flex;gap:8px;align-items:center;position:fixed;left:16px;bottom:16px;z-index:6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:11px 16px}
   #keys{top:auto;bottom:66px;transform:none;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;display:none}
@@ -144,7 +131,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 <div class="hud card" id="tel">
   <dl>
     <dt>pos x</dt><dd id="cx">0</dd><dt>pos y</dt><dd id="cy">0</dd><dt>depth z</dt><dd id="cz">0</dd><dt>zoom</dt><dd id="czm">1.00</dd><dt>cycle</dt><dd id="ccy">01</dd>
-    <dd class="zone"><span id="czn">Abertura</span><small class="jp" id="cjp">開始</small></dd>
+    <dd class="zone"><span id="czn">&nbsp;</span><small class="jp" id="cjp">&nbsp;</small></dd>
   </dl>
   <div class="tools"><button id="disc">descobrir</button><button id="drift" aria-pressed="true">deriva on</button></div>
 </div>
@@ -152,7 +139,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 <button class="hud pill" id="ktog" aria-expanded="false">keys</button>
 <div class="hud" id="ruler" title="Profundidade · clique para ir"><i id="rm"></i></div>
 <div class="hud" id="ret" aria-hidden="true"></div>
-<div class="hud" id="concept">Organic Intelligence ◦ Technical Precision ◦ Human Sensibility<br><span class="jp">有機的知性 ◦ 技術的精度 ◦ 人間的感性</span></div>
+<div class="hud" id="concept"><span>Organic Intelligence</span><i> ◦ </i><span>Technical Precision</span><i> ◦ </i><span>Human Sensibility</span><br><span class="jp">有機的知性 ◦ 技術的精度 ◦ 人間的感性</span></div>
 <div class="hud pill" id="hint"><b>scroll</b> avança e recua ◦ <b>arraste</b> move ◦ <b>ctrl + scroll</b> ou pinça dá zoom ◦ <b>clique</b> abre ◦ <b>esc</b> volta ◦ o espaço não tem fim</div>
 <div class="hud" id="load"><svg class="blob" viewBox="0 0 100 100" aria-hidden="true"></svg><span id="ltxt">Carregando arquivo</span></div>
 <aside class="hud card" id="info" hidden aria-live="polite">
@@ -170,7 +157,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const JP={'Organic Computing':'有機的計算','Computational Organic Forms':'計算的有機形態','Industrial Semiotics':'工業記号論','Diagrammatic Typography':'図式的タイポグラフィ','Technical Graphic Language':'技術図形言語','Japanese Technical Minimalism':'日本的技術ミニマリズム','Technical Editorial Design':'技術編集デザイン','Information Aesthetics':'情報美学','Analog-Digital Interface':'アナログ・デジタル界面','Post-Digital Design':'ポストデジタル','Computational Aesthetics':'計算美学','Functional Aesthetics':'機能美'};
 const LOGS=['archive_log','access confirmed','node b43','signal stable','output digital','relay online','packet loss 0.3%','vector path stable','module sync complete','index 0000374','state exploring','checksum ok','sensor array','frequency identified','standby','config 033','オンライン','探索','記録','信号','稿','方式'];
 const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<760,XS=MOB?.42:1,YS=MOB?.8:1;
-let P=1000;const FAR=6800,Z0=1100,LX=9000*XS,LY=6000*YS;const vel={x:0,z:0};let L=30000,lastIn=-1e9,drift=!reduce,prevT=0;
+let P=1000;const FAR=6800,Z0=1100,LX=9000*XS,LY=6000*YS;const vel={x:0,z:0};let L=30000,lastIn=-1e9,drift=true,prevT=0;
 const cam={x:0,y:0,z:Z0},tgt={x:0,y:0,z:Z0},look={x:0,y:0},lookT={x:0,y:0};
 let zoom=1,zoomT=1,focus=null,saved=null,filterKey=null,zMin=-20000;
 const nodes=[],clusters=[],blobs=[];
@@ -201,7 +188,9 @@ const blobLoop=t=>{tickBlobs(reduce?0:t);if(!reduce)requestAnimationFrame(blobLo
 
 function setP(){P=Math.round(Math.max(820,innerHeight*1.15));view.style.perspective=P+'px'}
 setP();addEventListener('resize',setP);
-const ZS=Math.max(Z0,Math.round(P/Math.min(.48,.8*innerWidth/1120)-P)),FD=-Math.round(ZS*.82);cam.z=tgt.z=ZS;
+if(MOB)$('hint').innerHTML='<b>deslize</b> avança e recua ◦ <b>arraste de lado</b> move ◦ <b>pinça</b> dá zoom ◦ <b>toque</b> abre ◦ o espaço não tem fim';
+setTimeout(()=>$('hint').style.opacity=0,7000);
+const ZS=Z0,FD=-1000;cam.z=tgt.z=ZS;
 
 function add(el,x,y,z,w,h,kind,data){
   el.classList.add('n');world.appendChild(el);
@@ -210,22 +199,10 @@ function add(el,x,y,z,w,h,kind,data){
   nodes.push(n);return n;
 }
 
-function plate(nrefs,nkeys){
-  const d=mk('div');d.id='plate';
-  const r1=mk('div','row');r1.append(mk('span',null,'archive_log ◦ access confirmed'),mk('span',null,'rev.01 ◦ 2026.12'));
-  const hero=mk('div','hero');const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 100 100');blob(sv);hero.append(sv,mk('h1',null,'BTM'));
-  const nm=mk('div','name');nm.append(mk('b',null,'Beyond the Machine'),mk('span','jp','機械の向こう側'));
-  const ul=mk('ul');[['Organic Intelligence','有機的知性'],['Technical Precision','技術的精度'],['Human Sensibility','人間的感性']].forEach(([a,j])=>{const li=mk('li');li.append(mk('b',null,a),mk('span','jp',j));ul.append(li)});
-  const r2=mk('div','row');const st=mk('span','st');st.append(mk('i'),mk('b',null,'state exploring'));
-  r2.append(st,mk('span',null,pad(nrefs,3)+' refs ◦ '+nkeys+' keys ◦ ∞ space'),mk('span','jp','スクロールで探索'));
-  d.append(r1,hero,nm,ul,r2);add(d,0,0,0,1120,800,'plate');
-}
-
 function build(data){
   const keys=data.keys,refs=data.refs;
-  plate(refs.length,keys.length);
   const groups=keys.map(k=>({key:k,items:refs.filter(r=>r.keys[0]===k)})).filter(g=>g.items.length);
-  let zc=-3600;
+  let zc=-700;
   groups.forEach((g,i)=>{
     const a=i*2.39996,c={key:g.key,x:Math.cos(a)*700,y:Math.sin(a)*380,z:zc,n:i+1};
     clusters.push(c);
@@ -250,7 +227,7 @@ function build(data){
     });
     zc-=2400+g.items.length*120;
   });
-  zMin=clusters[clusters.length-1].z-900;L=Z0-zMin+1800;
+  zMin=clusters[clusters.length-1].z-900;L=clusters[0].z-clusters[clusters.length-1].z+2700;
   const shapes=['','f','d','c'];
   for(let i=0;i<120;i++){
     const x=Math.round((rnd()-.5)*5600),y=Math.round((rnd()-.5)*3000),z=Math.round(400-rnd()*(400-zMin));
@@ -285,7 +262,7 @@ const wrap=n=>{n.wx=n.x+Math.round((cam.x-n.x)/LX)*LX;n.wy=n.y+Math.round((cam.y
 function frame(t){
   const dt=Math.min(64,t-(prevT||t));prevT=t;
   if(!ptr.size&&(Math.abs(vel.z)>.01||Math.abs(vel.x)>.01)){tgt.z+=vel.z*dt;tgt.x+=vel.x*dt;const d=Math.pow(.955,dt/16);vel.z*=d;vel.x*=d}
-  if(drift&&!focus&&t-lastIn>6000){const r=clamp((t-lastIn-6000)/3000,0,1)*dt;tgt.z-=r*.55;tgt.x+=Math.sin(t*.00011)*r*.22;tgt.y+=Math.cos(t*.00008)*r*.14}
+  if(drift&&!focus&&!ptr.size&&t-lastIn>1500){const r=clamp((t-lastIn-1500)/1800,0,1)*dt*(reduce?.5:1);tgt.z-=r*.7;tgt.x+=Math.sin(t*.00011)*r*.26*XS;tgt.y+=Math.cos(t*.00008)*r*.16}
   const k=reduce?1:.085;
   cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.z+=(tgt.z-cam.z)*k;zoom+=(zoomT-zoom)*k;
   look.x+=(lookT.x-look.x)*.05;look.y+=(lookT.y-look.y)*.05;
@@ -322,7 +299,7 @@ function hud(){
   $('cx').textContent=Math.round(cam.x);$('cy').textContent=Math.round(-cam.y);$('cz').textContent=Math.round(cam.z);$('czm').textContent=zoom.toFixed(2);
   const lz=ZS-(((ZS-cam.z)%L)+L)%L,loop=Math.floor((ZS-cam.z)/L)+1;
   let near=null,dm=1e9;for(const c of clusters){const d=Math.abs(c.z-(lz-900));if(d<dm){dm=d;near=c}}
-  const open=lz>-1200||lz<zMin,here=open?'Abertura':near.key;
+  const open=false,here=near.key;
   $('czn').textContent=here;$('cjp').textContent=open?'開始':(JP[here]||'');$('ccy').textContent=pad(loop);
   for(const b of $('keys').querySelectorAll('button[data-k]'))b.classList.toggle('here',b.dataset.k===here);
   $('rm').style.top=clamp((Z0-lz)/(Z0-zMin)*100,0,100)+'%';
