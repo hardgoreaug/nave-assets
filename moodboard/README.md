@@ -13,10 +13,13 @@ Moodboard 3D e infinito das referências visuais do projeto. Fundo branco, peça
 | Zoom | ctrl + scroll, pinça no trackpad, + − | pinça |
 | Abrir uma peça | clique ou Enter | toque |
 | Voltar | Esc ou clique no vazio | toque no vazio |
+| Inclinar o aparelho | não se aplica | botão "sensor" (pede permissão no iPhone) |
 | Peça aleatória | botão "descobrir" ou R | botão "descobrir" |
 | Voltar ao início | 0 | não se aplica |
 
 Depois de alguns segundos parado, a câmera entra em **deriva** e passeia sozinha. Dá pra desligar no botão "deriva".
+
+No celular, o botão **sensor** usa o giroscópio: inclinar o aparelho faz a câmera olhar e deslizar para aquele lado. Funciona no GitHub Pages; dentro da prévia do Claude o navegador bloqueia o sensor.
 
 ## Estrutura
 
