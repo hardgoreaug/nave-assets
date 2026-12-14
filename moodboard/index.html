@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #keys button.sel{color:var(--ink)}#keys button.sel s{background:var(--ink)}
 #keys .all{margin-top:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
 #ktog{display:none}
-#ruler{right:34px;top:auto;bottom:96px;height:min(42vh,calc(100vh - 430px));min-height:140px;width:22px;pointer-events:auto;cursor:ns-resize;touch-action:none}
+#ruler{right:34px;top:var(--rt,320px);bottom:var(--rb,96px);width:22px;pointer-events:auto;cursor:ns-resize;touch-action:none}
 #ruler::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:1px;border-radius:1px;background:var(--line)}
 #ruler::after{content:"";position:absolute;inset:-18px -22px;border-radius:999px}
 #ruler i{position:absolute;transform:translateY(-50%);border-radius:1px}
@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
   #concept span{display:block}#concept i,#concept br,#concept .jp{display:none}
   #ktog{display:flex;gap:8px;align-items:center;position:fixed;left:16px;bottom:16px;z-index:6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:11px 16px}
   #keys{top:auto;bottom:66px;transform:none;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;display:none}
-  #keys.open{display:flex;z-index:7;max-height:calc(100vh - 160px);overflow-y:auto;pointer-events:auto}
+  #keys.open{display:flex;z-index:7;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;pointer-events:auto}
   #info{bottom:68px}
 }
 @media (max-width:760px){
@@ -137,7 +137,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
   #tel .tools button{height:34px;padding:0 14px}
   #hint{bottom:76px;white-space:normal;width:88vw;text-align:center;border-radius:22px}
   .lb b{font-size:40px}.lb .jp{font-size:15px}
-  #ruler{right:12px;bottom:128px;height:min(34vh,calc(100vh - 330px))}#ruler i.G b{display:none}
+  #ruler{right:12px}#ruler i.G b{display:none}
   #info{bottom:68px}
 }
 </style>
@@ -376,6 +376,9 @@ function pickKey(k){
 }
 $('iclose').onclick=()=>close();
 $('ktog').onclick=()=>{const o=$('keys').classList.toggle('open');used();$('hint').style.opacity=0;$('ktog').setAttribute('aria-expanded',o)};
+// keep the ruler between the telemetry card and the bottom, measured from the real visible height (iPad/iOS 100vh differs)
+const placeRuler=()=>{const H=innerHeight,tb=$('tel').getBoundingClientRect().bottom,rb=MOB?128:96,top=Math.max(tb+30,H-rb-H*.46);document.documentElement.style.setProperty('--rt',Math.round(Math.min(top,H-rb-90))+'px');document.documentElement.style.setProperty('--rb',rb+'px')};
+placeRuler();addEventListener('resize',placeRuler);if(window.visualViewport)visualViewport.addEventListener('resize',placeRuler);new ResizeObserver(placeRuler).observe($('tel'));if(document.fonts)document.fonts.ready.then(placeRuler);
 {const ru=$('ruler');let b0=null;
 const seek=e=>{const r=ru.getBoundingClientRect();tgt.z=b0+ZS-clamp((e.clientY-r.top)/r.height,0,1)*L;used()};
 ru.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ru.setPointerCapture(e.pointerId);close(false);vel.x=vel.z=0;b0=base();ru.classList.add('on');seek(e)});
