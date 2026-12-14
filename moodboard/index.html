@@ -96,7 +96,10 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 #keys button.sel{color:var(--ink)}#keys button.sel s{background:var(--ink)}
 #keys .all{margin-top:10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
 #ktog{display:none}
-#ruler{right:30px;top:50%;transform:translateY(-38%);height:40vh;width:12px;border:1px solid var(--line);border-radius:999px;pointer-events:auto;cursor:pointer}
+#ruler{right:30px;top:50%;transform:translateY(-38%);height:40vh;width:12px;border:1px solid var(--line);border-radius:999px;pointer-events:auto;cursor:ns-resize;touch-action:none}
+#ruler::after{content:"";position:absolute;inset:-18px -20px;border-radius:999px}
+#ruler.on #rm{transform:translate(-50%,-50%) scale(1.35)}
+#rm{transition:transform .2s}
 #ruler i{position:absolute;left:50%;border-radius:50%;transform:translate(-50%,-50%)}
 #ruler i.c{width:5px;height:5px;background:var(--ink)}
 #ruler i.r{width:2.5px;height:2.5px;background:var(--mute)}
@@ -357,7 +360,11 @@ function pickKey(k){
 }
 $('iclose').onclick=()=>close();
 $('ktog').onclick=()=>{const o=$('keys').classList.toggle('open');used();$('hint').style.opacity=0;$('ktog').setAttribute('aria-expanded',o)};
-$('ruler').onclick=e=>{const r=$('ruler').getBoundingClientRect();close(false);tgt.z=base()+Z0-(e.clientY-r.top)/r.height*(Z0-zMin);used()};
+{const ru=$('ruler');let b0=null;
+const seek=e=>{const r=ru.getBoundingClientRect();tgt.z=b0+Z0-clamp((e.clientY-r.top)/r.height,0,1)*(Z0-zMin);used()};
+ru.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ru.setPointerCapture(e.pointerId);close(false);vel.x=vel.z=0;b0=base();ru.classList.add('on');seek(e)});
+ru.addEventListener('pointermove',e=>{if(b0!==null)seek(e)});
+const end=()=>{b0=null;ru.classList.remove('on')};ru.addEventListener('pointerup',end);ru.addEventListener('pointercancel',end);}
 $('drift').onclick=()=>{drift=!drift;used();hud()};
 $('disc').onclick=()=>{const its=nodes.filter(n=>n.kind==='it'&&n!==focus&&(!filterKey||n.data.keys.includes(filterKey)));const n=its[Math.floor(Math.random()*its.length)];saved=null;if(!n.loaded)load(n);openNode(n);used()};
 
