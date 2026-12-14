@@ -436,7 +436,7 @@ addEventListener('keydown',e=>{
   if(h){if(k!=='escape'&&k!=='+'&&k!=='='&&k!=='-'&&focus)close(false);clampT();used();if(k.startsWith('arrow'))e.preventDefault()}
 });
 
-fetch('refs.json').then(r=>r.json()).then(build).catch(()=>{$('ltxt').textContent='Não consegui carregar o refs.json. Abra a página por um servidor, como o GitHub Pages, e não direto do arquivo.'});
+fetch('refs.json',{cache:'no-store'}).then(r=>r.json()).then(build).catch(()=>{$('ltxt').textContent='Não consegui carregar o refs.json. Abra a página por um servidor, como o GitHub Pages, e não direto do arquivo.'});
 }
 </script>
 </body>
