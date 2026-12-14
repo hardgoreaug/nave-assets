@@ -67,7 +67,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
 
 <style>
 .hud{position:fixed;z-index:5;pointer-events:none}
-.hud button,.hud a,.hud .card{pointer-events:auto}
+.hud button,.hud a,button.hud,.hud.card{pointer-events:auto}
 #brand{left:22px;top:20px;display:flex;gap:14px;align-items:center}
 #brand svg{width:40px;height:40px;flex:none}
 #brand strong{display:block;font:400 22px/1 var(--mono);letter-spacing:-.04em}
@@ -132,7 +132,7 @@ button:focus-visible,a:focus-visible,.it:focus-visible{outline:1.5px solid var(-
   #hint{bottom:76px;white-space:normal;width:88vw;text-align:center;border-radius:22px}
   #ktog{display:flex;gap:8px;align-items:center;position:fixed;left:16px;bottom:16px;z-index:6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:11px 16px}
   #keys{top:auto;bottom:66px;transform:none;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;display:none}
-  #keys.open{display:flex}
+  #keys.open{display:flex;z-index:7;max-height:calc(100vh - 160px);overflow-y:auto;pointer-events:auto}
   #ruler{right:14px;height:34vh;width:10px}
   #info{bottom:68px}
 }
@@ -353,7 +353,7 @@ function pickKey(k){
   $('keys').classList.remove('open');$('ktog').setAttribute('aria-expanded','false');used();
 }
 $('iclose').onclick=()=>close();
-$('ktog').onclick=()=>{const o=$('keys').classList.toggle('open');$('ktog').setAttribute('aria-expanded',o)};
+$('ktog').onclick=()=>{const o=$('keys').classList.toggle('open');used();$('hint').style.opacity=0;$('ktog').setAttribute('aria-expanded',o)};
 $('ruler').onclick=e=>{const r=$('ruler').getBoundingClientRect();close(false);tgt.z=base()+Z0-(e.clientY-r.top)/r.height*(Z0-zMin);used()};
 $('drift').onclick=()=>{drift=!drift;used();hud()};
 $('disc').onclick=()=>{const its=nodes.filter(n=>n.kind==='it'&&n!==focus&&(!filterKey||n.data.keys.includes(filterKey)));const n=its[Math.floor(Math.random()*its.length)];saved=null;if(!n.loaded)load(n);openNode(n);used()};
